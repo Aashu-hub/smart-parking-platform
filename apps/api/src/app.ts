@@ -134,8 +134,8 @@ function authenticate(req: IncomingMessage): AuthTokenPayload {
   return verifyAccessToken(header.slice(7));
 }
 
-export function createHttpServer(ctx: AppContext = createAppContext()) {
-  const server = http.createServer(async (req, res) => {
+export function createRequestHandler(ctx: AppContext = createAppContext()) {
+  const handler = async (req: IncomingMessage, res: ServerResponse) => {
     const requestId = `req_${randomUUID().slice(0, 12)}`;
     if (req.method === 'OPTIONS') {
       sendJson(res, 204, {});
@@ -558,7 +558,13 @@ export function createHttpServer(ctx: AppContext = createAppContext()) {
     } catch (err) {
       sendError(res, requestId, err);
     }
-  });
+  };
 
+  return { handler, ctx };
+}
+
+export function createHttpServer(ctx: AppContext = createAppContext()) {
+  const { handler } = createRequestHandler(ctx);
+  const server = http.createServer(handler);
   return { server, ctx };
 }
