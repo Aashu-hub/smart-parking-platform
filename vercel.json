@@ -1,5 +1,5 @@
 {
   "rewrites": [
-    { "source": "/((?!api/ping).*)", "destination": "/api/index" }
+    { "source": "/api/v1/(.*)", "destination": "/api/index" }
   ]
 }

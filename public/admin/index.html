@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Society Admin Console — Smart Parking</title>
+  <style>
+    :root {
+      --navy: #0F172A; --blue: #0284C7; --green: #16A34A;
+      --amber: #D97706; --red: #DC2626; --bg: #F8FAFC; --card: #FFFFFF; --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--navy); }
+    header { background: var(--navy); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #CBD5E1; text-decoration: none; margin-left: 16px; font-size: 14px; font-weight: 600; }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi .label { font-size: 12px; color: #64748B; font-weight: 700; text-transform: uppercase; }
+    .kpi .val { font-size: 26px; font-weight: 800; margin-top: 6px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+    .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 12px; }
+    .slot { padding: 12px; border-radius: 10px; text-align: center; font-weight: 700; border: 2px solid transparent; }
+    .slot-AVAILABLE { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+    .slot-OCCUPIED { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+    .slot-OVERSTAY { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+    .btn { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Society Admin Console — Prestige Lakeside Towers</strong>
+    <div>
+      <a href="/commuter">Commuter/Resident App</a>
+      <a href="/guard">Guard Gate Tablet</a>
+      <button class="btn btn-blue" style="margin-left:16px" onclick="downloadCsv()">Export CSV Report</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="kpis" id="kpiRow"></div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <h2 style="margin:0">Live Slot Occupancy Matrix</h2>
+        <button class="btn btn-blue" onclick="loadDashboard()">Refresh Live</button>
+      </div>
+      <div id="zonesContainer"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Pending Resident Slot Approvals</h2>
+      <div id="approvalsList"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Recent Gate Security Alerts</h2>
+      <div id="alertsList"></div>
+    </div>
+  </div>
+
+  <script>
+    let adminToken = null;
+    const SOC_ID = '01937a10-0001-7000-8000-000000000001';
+
+    async function ensureAdminAuth() {
+      if (adminToken) return adminToken;
+      const res = await fetch('/api/v1/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'meera.admin@prestige.example.com', password: 'Parking@123' })
+      });
+      const json = await res.json();
+      adminToken = json.data.access_token;
+      return adminToken;
+    }
+
+    async function loadDashboard() {
+      const token = await ensureAdminAuth();
+      const res = await fetch(`/api/v1/societies/${SOC_ID}/dashboard/live`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const json = await res.json();
+      const d = json.data;
+
+      document.getElementById('kpiRow').innerHTML = [
+        ['Total Slots', d.kpis.total_slots],
+        ['Active Listed', d.kpis.active_listed],
+        ['Occupied Now', d.kpis.currently_occupied],
+        ['Expected Arrivals', d.kpis.expected_upcoming],
+        ['Pending Approvals', d.kpis.pending_slot_approvals],
+        ['Gross Revenue', '₹' + (d.kpis.gross_revenue_minor / 100).toFixed(2)]
+      ].map(([l, v]) => `<div class="kpi"><div class="label">${l}</div><div class="val">${v}</div></div>`).join('');
+
+      document.getElementById('zonesContainer').innerHTML = d.zones.map(z => `
+        <h3 style="margin-bottom:4px">${z.name} (${z.level_label || ''})</h3>
+        <div class="slot-grid">
+          ${z.slots.map(s => `
+            <div class="slot slot-${s.occupancy_state}">
+              <div>${s.slot_code}</div>
+              <div style="font-size:11px; font-weight:600; margin-top:4px">${s.occupancy_state}</div>
+              <div style="font-size:11px; opacity:0.8">₹${(s.hourly_rate_minor/100).toFixed(0)}/hr</div>
+            </div>`).join('')}
+        </div>
+      `).join('');
+
+      document.getElementById('approvalsList').innerHTML = d.pending_approvals.length
+        ? d.pending_approvals.map(s => `
+            <div class="row">
+              <div><strong>${s.slot_code}</strong> · Resident Bay · ₹${(s.hourly_rate_minor/100).toFixed(0)}/hr</div>
+              <div>
+                <button class="btn btn-green" onclick="decideSlot('${s.id}', 'ACTIVE')">Approve</button>
+                <button class="btn btn-red" onclick="decideSlot('${s.id}', 'REJECTED')">Reject</button>
+              </div>
+            </div>`).join('')
+        : '<p style="color:#64748B">No pending resident slot submissions. Try submitting one in Resident Mode!</p>';
+
+      document.getElementById('alertsList').innerHTML = d.recent_alerts.length
+        ? d.recent_alerts.map(a => `<div class="row"><div><strong style="color:#DC2626">${a.severity} — ${a.alert_type}</strong></div><div style="font-size:12px; color:#64748B">${a.created_at}</div></div>`).join('')
+        : '<p style="color:#64748B">All quiet — no security alerts logged.</p>';
+    }
+
+    async function decideSlot(slotId, decision) {
+      const token = await ensureAdminAuth();
+      await fetch(`/api/v1/societies/${SOC_ID}/slots/${slotId}/approve`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ decision, rejection_reason: decision === 'REJECTED' ? 'Requires proof of allotment' : undefined })
+      });
+      loadDashboard();
+    }
+
+    async function downloadCsv() {
+      const token = await ensureAdminAuth();
+      const res = await fetch(`/api/v1/societies/${SOC_ID}/reports/utilization?format=csv`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const json = await res.json();
+      const blob = new Blob([json.data.csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'society-utilization-report.csv'; a.click();
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

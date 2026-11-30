@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Commuter & Resident App — Smart Parking</title>
+  <style>
+    :root {
+      --navy: #0F172A; --blue: #0284C7; --green: #16A34A;
+      --amber: #D97706; --red: #DC2626; --bg: #F8FAFC; --card: #FFFFFF; --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--navy); }
+    header { background: var(--navy); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 18px; }
+    .nav-links a { color: #CBD5E1; text-decoration: none; margin-left: 16px; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover { color: #fff; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .mode-bar { display: flex; gap: 8px; margin-bottom: 20px; }
+    .btn { border: none; border-radius: 10px; padding: 10px 16px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-active { background: var(--navy); color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.04em; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-green { background: #DCFCE7; color: #166534; }
+    .badge-blue { background: #E0F2FE; color: #075985; }
+    .badge-amber { background: #FEF3C7; color: #92400E; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; margin-top: 4px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 10px; }
+    .pass-box { background: var(--navy); color: #fff; border-radius: 16px; padding: 24px; text-align: center; }
+    .gate-code { font-size: 32px; font-weight: 800; color: #38BDF8; margin: 12px 0; }
+    .qr-text { background: rgba(255,255,255,0.08); padding: 10px; border-radius: 8px; word-break: break-all; font-size: 11px; color: #CBD5E1; margin-top: 12px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Smart Parking — Commuter & Resident App</h1>
+    <div class="nav-links">
+      <a href="/commuter">Commuter/Resident</a>
+      <a href="/guard">Guard Gate Tablet</a>
+      <a href="/admin">Society Admin</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="mode-bar">
+      <button id="btnCommuter" class="btn btn-active" onclick="switchMode('commuter')">Commuter Mode (Find & Book)</button>
+      <button id="btnResident" class="btn btn-outline" onclick="switchMode('resident')">Resident Mode (List My Bay)</button>
+    </div>
+
+    <!-- COMMUTER MODE -->
+    <div id="commuterView">
+      <div class="card">
+        <h2 style="margin-top:0">Find Nearby Verified Parking</h2>
+        <div class="grid">
+          <label>Vehicle Type
+            <select id="vehicleType">
+              <option value="SEDAN">Sedan (KA01AB1234)</option>
+              <option value="HATCHBACK">Hatchback</option>
+              <option value="SUV">SUV</option>
+              <option value="EV_FOUR_WHEELER">EV Four-Wheeler</option>
+            </select>
+          </label>
+          <label>Sort By
+            <select id="sortBy">
+              <option value="recommended">Recommended</option>
+              <option value="nearest">Nearest First</option>
+              <option value="lowest_price">Lowest Price</option>
+            </select>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:24px;">
+            <input type="checkbox" id="filterEv" style="width:auto" /> EV Charging Only
+          </label>
+        </div>
+        <button class="btn btn-primary" onclick="searchParking()">Search Available Parking</button>
+      </div>
+
+      <div id="resultsList" class="grid"></div>
+
+      <div id="passCard" class="pass-box hidden">
+        <span class="badge badge-green">CONFIRMED — DIGITAL QR VISITOR PASS</span>
+        <div class="gate-code mono" id="passGateCode">PK-0000-XX</div>
+        <p id="passSummary" style="margin:6px 0; color:#E2E8F0"></p>
+        <p style="font-size:13px; color:#94A3B8">Show this Gate Code or QR payload to the Security Guard at entry.</p>
+        <div class="qr-text mono" id="passQrPayload"></div>
+      </div>
+    </div>
+
+    <!-- RESIDENT MODE -->
+    <div id="residentView" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0">List Your Resident Parking Bay (Tower B - 704)</h2>
+        <p style="color:#475569; font-size:14px">Submitted bays go to your Society Admin for approval before commuters can book them.</p>
+        <div class="grid">
+          <label>Bay / Slot Code
+            <input id="resSlotCode" value="B1-204" />
+          </label>
+          <label>Hourly Rate (₹)
+            <input id="resRate" type="number" value="65" />
+          </label>
+        </div>
+        <button class="btn btn-green" onclick="submitResidentSlot()">Submit Slot for Admin Approval</button>
+        <div id="resStatus" style="margin-top:12px; font-weight:600"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let commuterToken = null;
+    let residentToken = null;
+    const VEHICLE_ID = '01937a99-1122-7000-8000-000000000009';
+    const START_TIME = '2026-12-01T04:30:00Z';
+    const END_TIME = '2026-12-01T08:30:00Z';
+
+    async function ensureCommuterAuth() {
+      if (commuterToken) return commuterToken;
+      const res = await fetch('/api/v1/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'rohan.commuter@example.com', password: 'Parking@123' })
+      });
+      const json = await res.json();
+      commuterToken = json.data.access_token;
+      return commuterToken;
+    }
+
+    async function ensureResidentAuth() {
+      if (residentToken) return residentToken;
+      const res = await fetch('/api/v1/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'arjun.resident@example.com', password: 'Parking@123' })
+      });
+      const json = await res.json();
+      residentToken = json.data.access_token;
+      return residentToken;
+    }
+
+    function switchMode(mode) {
+      document.getElementById('commuterView').classList.toggle('hidden', mode !== 'commuter');
+      document.getElementById('residentView').classList.toggle('hidden', mode !== 'resident');
+      document.getElementById('btnCommuter').className = mode === 'commuter' ? 'btn btn-active' : 'btn btn-outline';
+      document.getElementById('btnResident').className = mode === 'resident' ? 'btn btn-active' : 'btn btn-outline';
+    }
+
+    async function searchParking() {
+      const token = await ensureCommuterAuth();
+      const vt = document.getElementById('vehicleType').value;
+      const sort = document.getElementById('sortBy').value;
+      const ev = document.getElementById('filterEv').checked;
+      const url = `/api/v1/parking/search?lat=12.9716&lng=77.5946&radius_m=5000&start_time=${START_TIME}&end_time=${END_TIME}&vehicle_type=${vt}&sort=${sort}${ev ? '&ev=true' : ''}`;
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      const json = await res.json();
+
+      const list = document.getElementById('resultsList');
+      list.innerHTML = '';
+      for (const s of json.data || []) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:start;">
+            <h3 style="margin:0">${s.name}</h3>
+            <span class="badge badge-green">${s.available_slot_count} slots free</span>
+          </div>
+          <p style="color:#475569; font-size:13px; margin:8px 0">${s.distance_meters}m away · ${s.walking_eta_minutes} min walk · ${s.cancellation_policy} cancel</p>
+          <p style="font-size:18px; font-weight:700; margin:8px 0">₹${(s.starting_hourly_minor/100).toFixed(0)}/hr <span style="font-size:13px; font-weight:400; color:#64748B">(Est. total ₹${(s.estimated_total_minor/100).toFixed(2)})</span></p>
+          <button class="btn btn-primary" onclick="bookFirstSlot('${s.society_id}', '${s.name}')">Reserve & Pay Now</button>
+        `;
+        list.appendChild(card);
+      }
+    }
+
+    async function bookFirstSlot(societyId, societyName) {
+      const token = await ensureCommuterAuth();
+      const detailRes = await fetch(`/api/v1/parking/societies/${societyId}?start_time=${START_TIME}&end_time=${END_TIME}&vehicle_type=SEDAN`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const detail = await detailRes.json();
+      const slot = detail.data.available_slots[0];
+      if (!slot) return alert('No available slot found.');
+
+      const holdRes = await fetch('/api/v1/bookings/hold', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ slot_id: slot.id, vehicle_id: VEHICLE_ID, start_time: START_TIME, end_time: END_TIME })
+      });
+      const hold = await holdRes.json();
+      if (!hold.success) return alert(hold.error.message);
+
+      const intentRes = await fetch(`/api/v1/bookings/${hold.data.booking_id}/payment-intent`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': `web-${Date.now()}` }
+      });
+      const intent = await intentRes.json();
+
+      // Demo helper endpoint to simulate instant UPI payment capture
+      const capRes = await fetch('/api/v1/dev/simulate-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gateway_order_id: intent.data.gateway_order_id, amount_minor: intent.data.amount_minor })
+      });
+      const cap = await capRes.json();
+
+      const passRes = await fetch(`/api/v1/bookings/${hold.data.booking_id}/pass`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const pass = await passRes.json();
+
+      document.getElementById('passCard').classList.remove('hidden');
+      document.getElementById('passGateCode').textContent = pass.data.gate_code;
+      document.getElementById('passSummary').textContent = `${societyName} · Slot ${slot.slot_code} · Vehicle KA01AB1234 · Ref ${hold.data.booking_ref}`;
+      document.getElementById('passQrPayload').textContent = pass.data.qr_payload;
+      searchParking();
+    }
+
+    async function submitResidentSlot() {
+      const token = await ensureResidentAuth();
+      const slotCode = document.getElementById('resSlotCode').value;
+      const rateMinor = Math.round(Number(document.getElementById('resRate').value) * 100);
+      const res = await fetch('/api/v1/societies/01937a10-0001-7000-8000-000000000001/slots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          zone_id: '01937a20-0001-7000-8000-000000000001',
+          slot_code: slotCode,
+          allowed_vehicle_types: ['HATCHBACK', 'SEDAN'],
+          hourly_rate_minor: rateMinor
+        })
+      });
+      const json = await res.json();
+      const el = document.getElementById('resStatus');
+      if (json.success) {
+        el.style.color = '#16A34A';
+        el.textContent = `Slot ${json.data.slot_code} submitted! Status: ${json.data.approval_status} (Visible in Society Admin Approvals Queue).`;
+      } else {
+        el.style.color = '#DC2626';
+        el.textContent = json.error.message;
+      }
+    }
+
+    searchParking();
+  </script>
+</body>
+</html>
