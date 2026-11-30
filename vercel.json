@@ -5,7 +5,7 @@
   ],
   "functions": {
     "api/index.ts": {
-      "includeFiles": "apps/{mobile-commuter,mobile-guard,web-admin}/index.html"
+      "includeFiles": "apps/**"
     }
   }
 }

@@ -1,9 +1,8 @@
 // Modular Monolith REST API Application (PRD Sections 8 & 10)
 
 import http, { type IncomingMessage, type ServerResponse } from 'node:http';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {
   DomainError,
@@ -60,7 +59,12 @@ export function createAppContext(seed = true): AppContext {
   };
 }
 
-async function readRawBody(req: IncomingMessage): Promise<string> {
+async function readRawBody(req: IncomingMessage & { body?: unknown }): Promise<string> {
+  if (req.body !== undefined && req.body !== null) {
+    if (typeof req.body === 'string') return req.body;
+    if (Buffer.isBuffer(req.body)) return req.body.toString('utf8');
+    return JSON.stringify(req.body);
+  }
   const chunks: Buffer[] = [];
   for await (const chunk of req) {
     chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
@@ -160,14 +164,20 @@ export function createRequestHandler(ctx: AppContext = createAppContext()) {
 
       // Interactive Client Portals (Commuter/Resident, Guard Tablet, Society Admin)
       if (method === 'GET' && (path === '/' || path === '/commuter' || path === '/guard' || path === '/admin')) {
-        const currentDir = dirname(fileURLToPath(import.meta.url));
-        const appsRoot = resolve(currentDir, '..', '..');
-        const portalFile =
+        const subPath =
           path === '/guard'
-            ? resolve(appsRoot, 'mobile-guard', 'index.html')
+            ? ['apps', 'mobile-guard', 'index.html']
             : path === '/admin'
-              ? resolve(appsRoot, 'web-admin', 'index.html')
-              : resolve(appsRoot, 'mobile-commuter', 'index.html');
+              ? ['apps', 'web-admin', 'index.html']
+              : ['apps', 'mobile-commuter', 'index.html'];
+        const candidatePaths = [
+          resolve(process.cwd(), ...subPath),
+          resolve(process.cwd(), '..', '..', ...subPath),
+        ];
+        const portalFile = candidatePaths.find((p) => existsSync(p));
+        if (!portalFile) {
+          throw new DomainError(ErrorCode.ERR_NOT_FOUND, `Portal HTML not found for ${path}.`);
+        }
         const html = readFileSync(portalFile, 'utf8');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(html);
