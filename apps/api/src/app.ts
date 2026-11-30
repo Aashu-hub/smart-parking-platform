@@ -1,6 +1,9 @@
 // Modular Monolith REST API Application (PRD Sections 8 & 10)
 
 import http, { type IncomingMessage, type ServerResponse } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import {
   DomainError,
@@ -18,6 +21,10 @@ import { SocietiesService } from './modules/societies/societies.service.ts';
 import { DiscoveryService } from './modules/discovery/discovery.service.ts';
 import { BookingsService } from './modules/bookings/bookings.service.ts';
 import { PaymentsService } from './modules/payments/payments.service.ts';
+import { PassesService } from './modules/passes/passes.service.ts';
+import { GateOpsService } from './modules/gate-ops/gate-ops.service.ts';
+import { NotificationsService } from './modules/notifications/notifications.service.ts';
+import { AnalyticsService } from './modules/analytics/analytics.service.ts';
 
 export interface AppContext {
   store: PlatformStore;
@@ -27,6 +34,10 @@ export interface AppContext {
   discovery: DiscoveryService;
   bookings: BookingsService;
   payments: PaymentsService;
+  passes: PassesService;
+  gateOps: GateOpsService;
+  notifications: NotificationsService;
+  analytics: AnalyticsService;
 }
 
 export function createAppContext(seed = true): AppContext {
@@ -42,6 +53,10 @@ export function createAppContext(seed = true): AppContext {
     discovery: new DiscoveryService(store),
     bookings: new BookingsService(store),
     payments: new PaymentsService(store, qrKeyPair),
+    passes: new PassesService(store, qrKeyPair),
+    gateOps: new GateOpsService(store, qrKeyPair),
+    notifications: new NotificationsService(store),
+    analytics: new AnalyticsService(store),
   };
 }
 
@@ -140,6 +155,41 @@ export function createHttpServer(ctx: AppContext = createAppContext()) {
           societies_count: ctx.store.societies.size,
           slots_count: ctx.store.slots.size,
         });
+        return;
+      }
+
+      // Interactive Client Portals (Commuter/Resident, Guard Tablet, Society Admin)
+      if (method === 'GET' && (path === '/' || path === '/commuter' || path === '/guard' || path === '/admin')) {
+        const currentDir = dirname(fileURLToPath(import.meta.url));
+        const appsRoot = resolve(currentDir, '..', '..');
+        const portalFile =
+          path === '/guard'
+            ? resolve(appsRoot, 'mobile-guard', 'index.html')
+            : path === '/admin'
+              ? resolve(appsRoot, 'web-admin', 'index.html')
+              : resolve(appsRoot, 'mobile-commuter', 'index.html');
+        const html = readFileSync(portalFile, 'utf8');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(html);
+        return;
+      }
+
+      // Local Demo Payment Simulator (non-production helper that signs and invokes the real webhook)
+      if (method === 'POST' && path === '/api/v1/dev/simulate-payment' && process.env.NODE_ENV !== 'production') {
+        const body = parseJsonBody<{ gateway_order_id: string; amount_minor: number }>(
+          await readRawBody(req),
+        );
+        const webhookBody = JSON.stringify({
+          event_id: `dev_evt_${randomUUID().slice(0, 8)}`,
+          event_type: 'payment.captured',
+          gateway_order_id: body.gateway_order_id,
+          gateway_payment_id: `dev_pay_${randomUUID().slice(0, 8)}`,
+          amount_minor: body.amount_minor,
+        });
+        const sig = ctx.payments.computeWebhookSignature(webhookBody);
+        const result = ctx.payments.handleWebhook('razorpay', webhookBody, sig);
+        ctx.notifications.flushOutbox();
+        sendSuccess(res, 200, requestId, result);
         return;
       }
 
@@ -395,12 +445,112 @@ export function createHttpServer(ctx: AppContext = createAppContext()) {
       if (method === 'POST' && webhookMatch) {
         const rawBody = await readRawBody(req);
         const signature = String(req.headers['x-webhook-signature'] || '');
+        const result = ctx.payments.handleWebhook(webhookMatch[1], rawBody, signature);
+        ctx.notifications.flushOutbox();
+        sendSuccess(res, 200, requestId, result);
+        return;
+      }
+
+      // --- E. VISITOR ACCESS & GATE OPERATIONS ---
+      const bookingPassMatch = path.match(/^\/api\/v1\/bookings\/([^/]+)\/pass$/);
+      if (method === 'GET' && bookingPassMatch) {
+        const auth = authenticate(req);
+        sendSuccess(res, 200, requestId, ctx.passes.getBookingPass(auth, bookingPassMatch[1]));
+        return;
+      }
+
+      if (method === 'GET' && path === '/api/v1/gate/expected-arrivals') {
+        const auth = authenticate(req);
+        const societyId =
+          url.searchParams.get('society_id') || auth.memberships[0]?.society_id || '';
+        sendSuccess(res, 200, requestId, ctx.gateOps.getExpectedArrivals(auth, societyId));
+        return;
+      }
+
+      if (method === 'POST' && path === '/api/v1/gate/verify-qr') {
+        const auth = authenticate(req);
+        const body = parseJsonBody<Parameters<PassesService['verifyQr']>[1]>(
+          await readRawBody(req),
+        );
+        sendSuccess(res, 200, requestId, ctx.passes.verifyQr(auth, body));
+        return;
+      }
+
+      if (method === 'POST' && path === '/api/v1/gate/sessions/check-in') {
+        const auth = authenticate(req);
+        const body = parseJsonBody<Parameters<GateOpsService['checkIn']>[1]>(
+          await readRawBody(req),
+        );
+        const session = ctx.gateOps.checkIn(auth, body);
+        ctx.notifications.flushOutbox();
+        sendSuccess(res, 200, requestId, session);
+        return;
+      }
+
+      if (method === 'POST' && path === '/api/v1/gate/sessions/check-out') {
+        const auth = authenticate(req);
+        const body = parseJsonBody<Parameters<GateOpsService['checkOut']>[1]>(
+          await readRawBody(req),
+        );
+        const result = ctx.gateOps.checkOut(auth, body);
+        ctx.notifications.flushOutbox();
+        sendSuccess(res, 200, requestId, result);
+        return;
+      }
+
+      if (method === 'POST' && path === '/api/v1/gate/offline-sync') {
+        const auth = authenticate(req);
+        const body = parseJsonBody<Parameters<GateOpsService['processOfflineSync']>[1]>(
+          await readRawBody(req),
+        );
+        const result = ctx.gateOps.processOfflineSync(auth, body);
+        ctx.notifications.flushOutbox();
+        sendSuccess(res, 200, requestId, result);
+        return;
+      }
+
+      // --- F. DASHBOARDS, REPORTS & NOTIFICATIONS ---
+      const liveDashMatch = path.match(/^\/api\/v1\/societies\/([^/]+)\/dashboard\/live$/);
+      if (method === 'GET' && liveDashMatch) {
+        const auth = authenticate(req);
+        sendSuccess(res, 200, requestId, ctx.analytics.getLiveDashboard(auth, liveDashMatch[1]));
+        return;
+      }
+
+      const utilReportMatch = path.match(/^\/api\/v1\/societies\/([^/]+)\/reports\/utilization$/);
+      if (method === 'GET' && utilReportMatch) {
+        const auth = authenticate(req);
+        const format = (url.searchParams.get('format') as 'json' | 'csv') || 'json';
         sendSuccess(
           res,
           200,
           requestId,
-          ctx.payments.handleWebhook(webhookMatch[1], rawBody, signature),
+          ctx.analytics.getUtilizationReport(auth, utilReportMatch[1], {
+            from: url.searchParams.get('from') || undefined,
+            to: url.searchParams.get('to') || undefined,
+            format,
+          }),
         );
+        return;
+      }
+
+      const payoutsMatch = path.match(/^\/api\/v1\/societies\/([^/]+)\/payouts$/);
+      if (method === 'GET' && payoutsMatch) {
+        const auth = authenticate(req);
+        sendSuccess(res, 200, requestId, ctx.analytics.getPayouts(auth, payoutsMatch[1]));
+        return;
+      }
+
+      if (method === 'GET' && path === '/api/v1/notifications') {
+        const auth = authenticate(req);
+        sendSuccess(res, 200, requestId, ctx.notifications.listForUser(auth));
+        return;
+      }
+
+      const notifReadMatch = path.match(/^\/api\/v1\/notifications\/([^/]+)\/read$/);
+      if (method === 'PATCH' && notifReadMatch) {
+        const auth = authenticate(req);
+        sendSuccess(res, 200, requestId, ctx.notifications.markRead(auth, notifReadMatch[1]));
         return;
       }
 
