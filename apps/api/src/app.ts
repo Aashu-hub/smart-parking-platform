@@ -24,6 +24,7 @@ import { PassesService } from './modules/passes/passes.service.ts';
 import { GateOpsService } from './modules/gate-ops/gate-ops.service.ts';
 import { NotificationsService } from './modules/notifications/notifications.service.ts';
 import { AnalyticsService } from './modules/analytics/analytics.service.ts';
+import { PORTALS } from '../../../lib/portals.js';
 
 export interface AppContext {
   store: PlatformStore;
@@ -164,21 +165,12 @@ export function createRequestHandler(ctx: AppContext = createAppContext()) {
 
       // Interactive Client Portals (Commuter/Resident, Guard Tablet, Society Admin)
       if (method === 'GET' && (path === '/' || path === '/commuter' || path === '/guard' || path === '/admin')) {
-        const subPath =
+        const html =
           path === '/guard'
-            ? ['apps', 'mobile-guard', 'index.html']
+            ? PORTALS.guard
             : path === '/admin'
-              ? ['apps', 'web-admin', 'index.html']
-              : ['apps', 'mobile-commuter', 'index.html'];
-        const candidatePaths = [
-          resolve(process.cwd(), ...subPath),
-          resolve(process.cwd(), '..', '..', ...subPath),
-        ];
-        const portalFile = candidatePaths.find((p) => existsSync(p));
-        if (!portalFile) {
-          throw new DomainError(ErrorCode.ERR_NOT_FOUND, `Portal HTML not found for ${path}.`);
-        }
-        const html = readFileSync(portalFile, 'utf8');
+              ? PORTALS.admin
+              : PORTALS.commuter;
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(html);
         return;
@@ -577,4 +569,13 @@ export function createHttpServer(ctx: AppContext = createAppContext()) {
   const { handler } = createRequestHandler(ctx);
   const server = http.createServer(handler);
   return { server, ctx };
+}
+
+// Default export for Vercel zero-config Node.js entrypoint auto-detection (src/app.ts)
+let defaultHandler: ((req: IncomingMessage, res: ServerResponse) => Promise<void>) | null = null;
+export default function app(req: IncomingMessage, res: ServerResponse) {
+  if (!defaultHandler) {
+    defaultHandler = createRequestHandler().handler;
+  }
+  return defaultHandler(req, res);
 }
