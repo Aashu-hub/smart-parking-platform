@@ -1,12 +1,12 @@
-// Compiles all .ts source files into pure zero-dependency .mjs under api/_dist/
-// so Vercel runs natively on Node 20/22/24 without needing TypeScript at runtime.
+// Compiles all .ts source files into pure zero-dependency ESM .js under lib/
+// and bundles the 3 HTML portals into lib/portals.js so Vercel needs zero extra file tracing.
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { stripTypeScriptTypes } from 'node:module';
 
 const ROOT = process.cwd();
-const OUT_ROOT = resolve(ROOT, 'api', '_dist');
+const OUT_ROOT = resolve(ROOT, 'lib');
 
 rmSync(OUT_ROOT, { recursive: true, force: true });
 
@@ -16,10 +16,7 @@ function walkTsFiles(dir) {
     const full = join(dir, entry);
     const st = statSync(full);
     if (st.isDirectory()) {
-      if (entry === 'node_modules' || entry === 'test' || entry === 'db') {
-        if (entry === 'db') results.push(...walkTsFiles(full));
-        continue;
-      }
+      if (entry === 'node_modules' || entry === 'test') continue;
       results.push(...walkTsFiles(full));
     } else if (entry.endsWith('.ts')) {
       results.push(full);
@@ -39,16 +36,27 @@ let count = 0;
 for (const dir of sourceDirs) {
   for (const file of walkTsFiles(dir)) {
     const rel = relative(ROOT, file);
-    const outPath = resolve(OUT_ROOT, rel.replace(/\.ts$/, '.mjs'));
+    const outPath = resolve(OUT_ROOT, rel.replace(/\.ts$/, '.js'));
     mkdirSync(dirname(outPath), { recursive: true });
 
     const tsCode = readFileSync(file, 'utf8');
     let jsCode = stripTypeScriptTypes(tsCode, { mode: 'strip' });
-    // Rewrite relative .ts imports to .mjs
-    jsCode = jsCode.replace(/(from\s+['"][^'"]+)\.ts(['"])/g, '$1.mjs$2');
+    // Rewrite relative .ts imports to .js
+    jsCode = jsCode.replace(/(from\s+['"][^'"]+)\.ts(['"])/g, '$1.js$2');
     writeFileSync(outPath, jsCode, 'utf8');
     count += 1;
   }
 }
 
-console.log(`Compiled ${count} TypeScript modules into api/_dist/ (.mjs)`);
+// Bundle the 3 HTML portals directly as JS strings so Vercel never misses them
+const commuterHtml = readFileSync(resolve(ROOT, 'apps', 'mobile-commuter', 'index.html'), 'utf8');
+const guardHtml = readFileSync(resolve(ROOT, 'apps', 'mobile-guard', 'index.html'), 'utf8');
+const adminHtml = readFileSync(resolve(ROOT, 'apps', 'web-admin', 'index.html'), 'utf8');
+
+writeFileSync(
+  resolve(OUT_ROOT, 'portals.js'),
+  `export const PORTALS = {\n  commuter: ${JSON.stringify(commuterHtml)},\n  guard: ${JSON.stringify(guardHtml)},\n  admin: ${JSON.stringify(adminHtml)},\n};\n`,
+  'utf8',
+);
+
+console.log(`Compiled ${count} modules + 3 HTML portals into lib/ (.js)`);

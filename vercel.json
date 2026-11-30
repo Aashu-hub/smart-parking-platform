@@ -1,11 +1,5 @@
 {
-  "version": 2,
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index.mjs" }
-  ],
-  "functions": {
-    "api/index.mjs": {
-      "includeFiles": "{api/_dist/**,apps/{mobile-commuter,mobile-guard,web-admin}/index.html}"
-    }
-  }
+    { "source": "/(.*)", "destination": "/api" }
+  ]
 }
