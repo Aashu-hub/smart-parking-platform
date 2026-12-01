@@ -48,15 +48,16 @@ for (const dir of sourceDirs) {
   }
 }
 
-// Bundle the 3 HTML portals directly as JS strings so Vercel never misses them
+// Bundle the 4 HTML portals directly as JS strings so Vercel never misses them
+const landingHtml = readFileSync(resolve(ROOT, 'apps', 'landing', 'index.html'), 'utf8');
 const commuterHtml = readFileSync(resolve(ROOT, 'apps', 'mobile-commuter', 'index.html'), 'utf8');
 const guardHtml = readFileSync(resolve(ROOT, 'apps', 'mobile-guard', 'index.html'), 'utf8');
 const adminHtml = readFileSync(resolve(ROOT, 'apps', 'web-admin', 'index.html'), 'utf8');
 
 writeFileSync(
   resolve(OUT_ROOT, 'portals.js'),
-  `export const PORTALS = {\n  commuter: ${JSON.stringify(commuterHtml)},\n  guard: ${JSON.stringify(guardHtml)},\n  admin: ${JSON.stringify(adminHtml)},\n};\n`,
+  `export const PORTALS = {\n  landing: ${JSON.stringify(landingHtml)},\n  commuter: ${JSON.stringify(commuterHtml)},\n  guard: ${JSON.stringify(guardHtml)},\n  admin: ${JSON.stringify(adminHtml)},\n};\n`,
   'utf8',
 );
 
-console.log(`Compiled ${count} modules + 3 HTML portals into lib/ (.js)`);
+console.log(`Compiled ${count} modules + 4 HTML portals into lib/ (.js)`);

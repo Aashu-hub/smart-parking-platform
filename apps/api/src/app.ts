@@ -163,14 +163,16 @@ export function createRequestHandler(ctx: AppContext = createAppContext()) {
         return;
       }
 
-      // Interactive Client Portals (Commuter/Resident, Guard Tablet, Society Admin)
+      // Interactive Client Portals (Landing & Onboarding, Commuter/Resident, Guard Tablet, Society Admin)
       if (method === 'GET' && (path === '/' || path === '/commuter' || path === '/guard' || path === '/admin')) {
         const html =
-          path === '/guard'
-            ? PORTALS.guard
-            : path === '/admin'
-              ? PORTALS.admin
-              : PORTALS.commuter;
+          path === '/'
+            ? PORTALS.landing
+            : path === '/guard'
+              ? PORTALS.guard
+              : path === '/admin'
+                ? PORTALS.admin
+                : PORTALS.commuter;
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(html);
         return;

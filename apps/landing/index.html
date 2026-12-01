@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Parking & Visitor Access Platform — Welcome & Onboarding</title>
+  <style>
+    :root {
+      --navy: #0F172A; --navy-light: #1E293B; --blue: #0284C7; --blue-light: #E0F2FE;
+      --green: #16A34A; --green-light: #DCFCE7; --amber: #D97706; --red: #DC2626;
+      --bg: #F8FAFC; --card: #FFFFFF; --border: #E2E8F0; --muted: #64748B;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--navy); line-height: 1.5; }
+    nav { background: var(--navy); color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 20; border-bottom: 1px solid #1E293B; }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: #38BDF8; display: inline-block; }
+    .nav-links a { color: #CBD5E1; text-decoration: none; margin-left: 18px; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover { color: #fff; }
+    .hero { background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #0C4A6E 100%); color: #fff; padding: 56px 24px 64px; }
+    .hero-inner { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center; }
+    @media (max-width: 860px) { .hero-inner { grid-template-columns: 1fr; } }
+    .pill { display: inline-block; background: rgba(56,189,248,0.16); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 14px; }
+    .hero h1 { font-size: 38px; line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.02em; }
+    .hero p { color: #CBD5E1; font-size: 16px; margin: 0 0 24px; max-width: 560px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 28px; }
+    .stat { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 12px 14px; }
+    .stat strong { display: block; font-size: 20px; color: #38BDF8; }
+    .stat span { font-size: 12px; color: #94A3B8; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 40px 24px; }
+    .section-title { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
+    .section-sub { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }
+    .step-num { width: 32px; height: 32px; border-radius: 10px; background: var(--blue-light); color: var(--blue); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 10px; padding: 11px 18px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; transition: transform 0.1s ease, opacity 0.15s ease; }
+    .btn:hover { opacity: 0.94; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .onboard-card { background: #fff; color: var(--navy); border-radius: 18px; padding: 24px; box-shadow: 0 18px 40px rgba(0,0,0,0.25); }
+    .tabs { display: flex; gap: 6px; background: #F1F5F9; padding: 4px; border-radius: 10px; margin-bottom: 16px; }
+    .tab { flex: 1; padding: 8px 10px; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; background: transparent; color: var(--muted); }
+    .tab.active { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(15,23,42,0.1); }
+    label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 10px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; margin-top: 4px; background: #fff; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.04em; }
+    .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-top: 12px; }
+    .msg-ok { background: var(--green-light); color: #166534; }
+    .msg-err { background: #FEE2E2; color: #991B1B; }
+    .msg-info { background: var(--blue-light); color: #075985; }
+    .hidden { display: none; }
+    .portal-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .portal-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; width: fit-content; }
+    .garage-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; font-size: 13px; }
+    footer { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="brand"><span class="brand-dot"></span> Smart Parking Platform</div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/commuter">Commuter & Resident</a>
+      <a href="/guard">Guard Gate Tablet</a>
+      <a href="/admin">Society Admin</a>
+    </div>
+  </nav>
+
+  <!-- HERO + INTERACTIVE CUSTOMER ONBOARDING -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="pill">SMART PARKING & DIGITAL VISITOR ACCESS</span>
+        <h1>Turn Empty Daytime Parking Into Safe, Instant Commuter Spots</h1>
+        <p>
+          Residential societies and commercial complexes earn recurring revenue from idle daytime bays,
+          commuters reserve guaranteed spots near work in under 90 seconds, and security guards verify
+          every car with tamper-proof digital QR passes in under 5 seconds.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/commuter">Open Commuter & Resident App</a>
+          <a class="btn btn-ghost" href="/guard">Open Guard Gate Tablet</a>
+          <a class="btn btn-ghost" href="/admin">Open Society Admin</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>&lt; 5 sec</strong><span>QR Gate Verification</span></div>
+          <div class="stat"><strong>0%</strong><span>Double-Booking Guarantee</span></div>
+          <div class="stat"><strong>20+ Slots</strong><span>Live Demo Inventory</span></div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE ONBOARDING CARD -->
+      <div class="onboard-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:16px">Customer Onboarding</strong>
+          <span id="stepBadge" style="font-size:12px; font-weight:700; color:var(--blue)">Step 1 of 2: Account</span>
+        </div>
+
+        <!-- STEP 1: SIGN UP / LOG IN -->
+        <div id="stepAccount">
+          <div class="tabs">
+            <button id="tabSignup" class="tab active" onclick="setAuthTab('signup')">Email Sign Up</button>
+            <button id="tabLogin" class="tab" onclick="setAuthTab('login')">Email Log In</button>
+            <button id="tabOtp" class="tab" onclick="setAuthTab('otp')">Phone OTP</button>
+          </div>
+
+          <!-- Email Sign Up -->
+          <div id="panelSignup">
+            <label>Full Name
+              <input id="suName" placeholder="e.g. Priya Sharma" value="Priya Sharma" />
+            </label>
+            <label>Email Address
+              <input id="suEmail" type="email" placeholder="priya@example.com" />
+            </label>
+            <label>Password (8+ chars, uppercase, lowercase & number)
+              <input id="suPassword" type="password" value="Parking@123" />
+            </label>
+            <label>I am joining as
+              <select id="suRole">
+                <option value="COMMUTER">Commuter (Looking for parking)</option>
+                <option value="RESIDENT">Resident (Rent out my parking bay)</option>
+                <option value="SOCIETY_ADMIN">Society Admin (Manage my society)</option>
+              </select>
+            </label>
+            <button class="btn btn-primary" style="width:100%" onclick="handleSignup()">Create Account & Continue</button>
+          </div>
+
+          <!-- Email Log In -->
+          <div id="panelLogin" class="hidden">
+            <label>Email Address
+              <input id="liEmail" type="email" value="rohan.commuter@example.com" />
+            </label>
+            <label>Password
+              <input id="liPassword" type="password" value="Parking@123" />
+            </label>
+            <button class="btn btn-primary" style="width:100%" onclick="handleLogin()">Log In & Continue</button>
+          </div>
+
+          <!-- Phone OTP -->
+          <div id="panelOtp" class="hidden">
+            <label>Mobile Number (with country code)
+              <input id="otpPhone" placeholder="+919876543210" value="+919876543210" />
+            </label>
+            <button class="btn btn-outline" style="width:100%; margin-bottom:10px" onclick="handleRequestOtp()">Send 6-Digit OTP</button>
+            <div id="otpVerifyBox" class="hidden">
+              <label>Enter 6-Digit OTP
+                <input id="otpCode" class="mono" placeholder="123456" />
+              </label>
+              <button class="btn btn-green" style="width:100%" onclick="handleVerifyOtp()">Verify OTP & Continue</button>
+            </div>
+          </div>
+
+          <div id="authMsg"></div>
+        </div>
+
+        <!-- STEP 2: ADD YOUR VEHICLE -->
+        <div id="stepVehicle" class="hidden">
+          <div class="msg msg-ok" id="welcomeBanner" style="margin-top:0; margin-bottom:14px"></div>
+          <label>Vehicle License Plate
+            <input id="vehPlate" class="mono" placeholder="KA 01 AB 1234" value="KA 05 MJ 4321" />
+          </label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <label>Vehicle Type
+              <select id="vehType">
+                <option value="SEDAN">Sedan</option>
+                <option value="HATCHBACK">Hatchback</option>
+                <option value="SUV">SUV</option>
+                <option value="EV_FOUR_WHEELER">EV Four-Wheeler</option>
+                <option value="TWO_WHEELER">Two-Wheeler</option>
+              </select>
+            </label>
+            <label>Make & Model
+              <input id="vehModel" placeholder="Hyundai Creta" value="Hyundai Creta" />
+            </label>
+          </div>
+          <button class="btn btn-green" style="width:100%" onclick="handleAddVehicle()">Save Vehicle to My Garage</button>
+          <div id="vehMsg"></div>
+          <div id="garageList"></div>
+          <div style="margin-top:14px; display:flex; gap:8px;">
+            <a class="btn btn-primary" style="flex:1" href="/commuter">Go to Commuter App &rarr;</a>
+            <button class="btn btn-outline" onclick="resetOnboarding()">Switch User</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="container">
+    <h2 class="section-title">How Smart Parking Works</h2>
+    <p class="section-sub">Three simple steps from finding a bay to smooth gate exit.</p>
+    <div class="grid-3">
+      <div class="card">
+        <div class="step-num">1</div>
+        <h3 style="margin:0 0 8px">Discover & Reserve Safely</h3>
+        <p style="color:var(--muted); margin:0; font-size:14px">
+          Commuters search nearby verified societies, filter by covered or EV-enabled bays, and lock a slot with zero chance of double-booking.
+        </p>
+      </div>
+      <div class="card">
+        <div class="step-num">2</div>
+        <h3 style="margin:0 0 8px">Instant Signed QR Visitor Pass</h3>
+        <p style="color:var(--muted); margin:0; font-size:14px">
+          Once paid, the system issues a tamper-proof QR pass and an 8-character Gate Code, and notifies the society's gate tablet automatically.
+        </p>
+      </div>
+      <div class="card">
+        <div class="step-num">3</div>
+        <h3 style="margin:0 0 8px">5-Second Gate Check & Auto Split</h3>
+        <p style="color:var(--muted); margin:0; font-size:14px">
+          Guards verify passes (even offline in basements), block duplicate screenshots, track overstays, and societies + residents receive transparent payouts.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK PORTAL LAUNCHERS -->
+  <section class="container" style="padding-top:0">
+    <h2 class="section-title">Explore All 3 Live Role Portals</h2>
+    <p class="section-sub">Jump directly into any portal to test the full end-to-end experience.</p>
+    <div class="grid-3">
+      <div class="card portal-card">
+        <div>
+          <span class="portal-tag" style="background:var(--blue-light); color:#075985">COMMUTER & RESIDENT</span>
+          <h3 style="margin:0 0 8px">Commuter & Resident App</h3>
+          <p style="color:var(--muted); font-size:14px; margin:0 0 18px">
+            Search nearby parking, reserve & pay to generate a live QR Visitor Pass, or switch to Resident Mode to list your own bay for approval.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="/commuter">Open Commuter & Resident App</a>
+      </div>
+
+      <div class="card portal-card">
+        <div>
+          <span class="portal-tag" style="background:var(--green-light); color:#166534">SECURITY GUARD</span>
+          <h3 style="margin:0 0 8px">Security Guard Gate Tablet</h3>
+          <p style="color:var(--muted); font-size:14px; margin:0 0 18px">
+            High-contrast gate booth view to scan QR passes or enter 8-character Gate Codes, confirm entry/exit, and catch duplicate screenshots.
+          </p>
+        </div>
+        <a class="btn btn-green" href="/guard">Open Guard Gate Tablet</a>
+      </div>
+
+      <div class="card portal-card">
+        <div>
+          <span class="portal-tag" style="background:#FEF3C7; color:#92400E">SOCIETY ADMIN</span>
+          <h3 style="margin:0 0 8px">Society Admin Console</h3>
+          <p style="color:var(--muted); font-size:14px; margin:0 0 18px">
+            Monitor live color-coded slot occupancy, approve resident bays in 1 click, review gate security alerts, and download CSV revenue reports.
+          </p>
+        </div>
+        <a class="btn btn-navy" href="/admin">Open Society Admin Console</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Smart Parking & Visitor Access Management Platform · Built from Canonical PRD
+  </footer>
+
+  <script>
+    let currentToken = null;
+    let currentUser = null;
+
+    // Pre-fill unique demo email on load so one-click Sign Up always succeeds
+    document.getElementById('suEmail').value = `commuter_${Math.floor(1000 + Math.random() * 9000)}@example.com`;
+
+    function setAuthTab(tab) {
+      ['signup', 'login', 'otp'].forEach(t => {
+        document.getElementById('panel' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      });
+      document.getElementById('authMsg').innerHTML = '';
+    }
+
+    function showMsg(elId, text, type) {
+      document.getElementById(elId).innerHTML = `<div class="msg msg-${type}">${text}</div>`;
+    }
+
+    function enterVehicleStep(data) {
+      currentToken = data.access_token;
+      currentUser = data.user;
+      localStorage.setItem('sp_access_token', currentToken);
+      localStorage.setItem('sp_user', JSON.stringify(currentUser));
+      document.getElementById('stepAccount').classList.add('hidden');
+      document.getElementById('stepVehicle').classList.remove('hidden');
+      document.getElementById('stepBadge').textContent = 'Step 2 of 2: Add Vehicle';
+      document.getElementById('welcomeBanner').textContent =
+        `Welcome, ${currentUser.full_name}! Account active (${currentUser.global_roles.join(', ')}).`;
+      loadGarage();
+    }
+
+    function resetOnboarding() {
+      currentToken = null;
+      currentUser = null;
+      document.getElementById('stepVehicle').classList.add('hidden');
+      document.getElementById('stepAccount').classList.remove('hidden');
+      document.getElementById('stepBadge').textContent = 'Step 1 of 2: Account';
+      document.getElementById('authMsg').innerHTML = '';
+      document.getElementById('vehMsg').innerHTML = '';
+    }
+
+    async function handleSignup() {
+      const res = await fetch('/api/v1/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: document.getElementById('suName').value,
+          email: document.getElementById('suEmail').value,
+          password: document.getElementById('suPassword').value,
+          role: document.getElementById('suRole').value,
+        }),
+      });
+      const json = await res.json();
+      if (!json.success) return showMsg('authMsg', json.error.message, 'err');
+      enterVehicleStep(json.data);
+    }
+
+    async function handleLogin() {
+      const res = await fetch('/api/v1/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('liEmail').value,
+          password: document.getElementById('liPassword').value,
+        }),
+      });
+      const json = await res.json();
+      if (!json.success) return showMsg('authMsg', json.error.message, 'err');
+      enterVehicleStep(json.data);
+    }
+
+    async function handleRequestOtp() {
+      const phone = document.getElementById('otpPhone').value;
+      const res = await fetch('/api/v1/auth/otp/request', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone_e164: phone }),
+      });
+      const json = await res.json();
+      if (!json.success) return showMsg('authMsg', json.error.message, 'err');
+      document.getElementById('otpVerifyBox').classList.remove('hidden');
+      if (json.data.dev_otp_code) {
+        document.getElementById('otpCode').value = json.data.dev_otp_code;
+        showMsg('authMsg', `Demo OTP sent: ${json.data.dev_otp_code} (expires in ${json.data.expires_in}s)`, 'info');
+      } else {
+        showMsg('authMsg', `OTP sent to ${phone}.`, 'info');
+      }
+    }
+
+    async function handleVerifyOtp() {
+      const res = await fetch('/api/v1/auth/otp/verify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone_e164: document.getElementById('otpPhone').value,
+          otp_code: document.getElementById('otpCode').value,
+        }),
+      });
+      const json = await res.json();
+      if (!json.success) return showMsg('authMsg', json.error.message, 'err');
+      enterVehicleStep(json.data);
+    }
+
+    async function handleAddVehicle() {
+      const res = await fetch('/api/v1/vehicles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${currentToken}` },
+        body: JSON.stringify({
+          plate_raw: document.getElementById('vehPlate').value,
+          vehicle_type: document.getElementById('vehType').value,
+          make_model: document.getElementById('vehModel').value,
+          is_default: true,
+        }),
+      });
+      const json = await res.json();
+      if (!json.success) return showMsg('vehMsg', json.error.message, 'err');
+      localStorage.setItem('sp_vehicle_id', json.data.id);
+      showMsg('vehMsg', `Saved ${json.data.plate_normalized} (${json.data.vehicle_type}) to your garage!`, 'ok');
+      loadGarage();
+    }
+
+    async function loadGarage() {
+      if (!currentToken) return;
+      const res = await fetch('/api/v1/vehicles', {
+        headers: { Authorization: `Bearer ${currentToken}` },
+      });
+      const json = await res.json();
+      if (!json.success) return;
+      const list = document.getElementById('garageList');
+      list.innerHTML = (json.data || []).map(v => `
+        <div class="garage-item">
+          <div><strong class="mono">${v.plate_normalized}</strong> · ${v.make_model || v.vehicle_type}</div>
+          <span style="color:var(--green); font-weight:700; font-size:12px">${v.is_default ? 'Default' : 'Saved'}</span>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
