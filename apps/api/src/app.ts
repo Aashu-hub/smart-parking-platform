@@ -178,8 +178,8 @@ export function createRequestHandler(ctx: AppContext = createAppContext()) {
         return;
       }
 
-      // Local Demo Payment Simulator (non-production helper that signs and invokes the real webhook)
-      if (method === 'POST' && path === '/api/v1/dev/simulate-payment' && process.env.NODE_ENV !== 'production') {
+      // Demo Payment Simulator (active whenever a live external payment gateway is not enabled)
+      if (method === 'POST' && path === '/api/v1/dev/simulate-payment' && process.env.LIVE_PAYMENT_GATEWAY !== 'true') {
         const body = parseJsonBody<{ gateway_order_id: string; amount_minor: number }>(
           await readRawBody(req),
         );

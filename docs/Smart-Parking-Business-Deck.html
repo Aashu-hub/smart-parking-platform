@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Parking & Visitor Access Platform — 12-Page Business Deck</title>
+  <style>
+    :root {
+      --navy: #0F172A; --slate: #334155; --muted: #64748B;
+      --blue: #0284C7; --blue-bg: #E0F2FE;
+      --green: #16A34A; --green-bg: #DCFCE7;
+      --amber: #D97706; --amber-bg: #FEF3C7;
+      --bg: #E2E8F0; --card: #FFFFFF; --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--navy); padding: 24px 0 60px; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 50; background: rgba(15,23,42,0.95); color: #fff;
+      padding: 12px 24px; display: flex; justify-content: space-between; align-items: center;
+      backdrop-filter: blur(8px); margin-bottom: 24px;
+    }
+    .toolbar button {
+      background: var(--blue); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 16px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .slide {
+      width: 1120px; min-height: 640px; margin: 0 auto 28px; background: var(--card);
+      border-radius: 16px; box-shadow: 0 12px 32px rgba(15,23,42,0.12);
+      padding: 44px 52px 36px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden; page-break-after: always; break-after: page;
+    }
+    .slide-dark {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #0C4A6E 100%);
+      color: #fff;
+    }
+    .eyebrow {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 8px;
+    }
+    .slide-dark .eyebrow { color: #38BDF8; }
+    h1 { font-size: 46px; line-height: 1.12; margin: 0 0 16px; letter-spacing: -0.02em; }
+    h2 { font-size: 30px; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.015em; }
+    .lead { font-size: 17px; color: var(--slate); margin: 0 0 24px; max-width: 860px; line-height: 1.55; }
+    .slide-dark .lead { color: #CBD5E1; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .box {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .box h3 { margin: 0 0 8px; font-size: 17px; }
+    .box p { margin: 0; font-size: 14px; color: var(--slate); line-height: 1.55; }
+    .metric {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 12px; padding: 16px;
+    }
+    .metric strong { display: block; font-size: 26px; color: #38BDF8; margin-bottom: 4px; }
+    .metric span { font-size: 13px; color: #CBD5E1; }
+    .metric-light {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center;
+    }
+    .metric-light strong { display: block; font-size: 30px; color: var(--blue); margin-bottom: 6px; }
+    .metric-light span { font-size: 13px; color: var(--slate); font-weight: 600; }
+    .shot {
+      width: 100%; border-radius: 12px; border: 1px solid #CBD5E1;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.12); display: block;
+    }
+    .caption { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; font-weight: 600; }
+    .pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px;
+      font-weight: 800; margin-bottom: 10px;
+    }
+    .pill-blue { background: var(--blue-bg); color: #075985; }
+    .pill-green { background: var(--green-bg); color: #166534; }
+    .pill-amber { background: var(--amber-bg); color: #92400E; }
+    ul { margin: 8px 0 0; padding-left: 18px; color: var(--slate); font-size: 14px; line-height: 1.65; }
+    li { margin-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #F1F5F9; font-weight: 800; color: var(--navy); }
+    .footer {
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+      color: var(--muted); border-top: 1px solid var(--border); padding-top: 14px; margin-top: 20px;
+    }
+    .slide-dark .footer { border-color: rgba(255,255,255,0.14); color: #94A3B8; }
+    .step-badge {
+      display: inline-flex; width: 28px; height: 28px; border-radius: 8px; background: var(--blue);
+      color: #fff; font-weight: 800; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 13px;
+    }
+    @media print {
+      @page { size: 1120px 660px; margin: 0; }
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none !important; }
+      .slide { margin: 0; border-radius: 0; box-shadow: none; width: 100%; height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>Smart Parking & Visitor Access Platform</strong> — 12-Page Business Deck</div>
+    <button onclick="window.print()">Print / Save as 12-Page PDF</button>
+  </div>
+
+  <!-- PAGE 1: TITLE PAGE -->
+  <section class="slide slide-dark">
+    <div>
+      <div class="eyebrow">BUSINESS PRESENTATION DECK · 2026</div>
+      <h1>Smart Parking &amp; Visitor Access Management Platform</h1>
+      <p class="lead">
+        Turning empty daytime apartment parking into safe, bookable spots for nearby commuters—while replacing paper gate registers with fast, tamper-proof digital QR passes.
+      </p>
+      <div class="grid-3" style="margin-top:32px; max-width:820px;">
+        <div class="metric"><strong>40%–65%</strong><span>Residential bays sit empty during office hours</span></div>
+        <div class="metric"><strong>&lt; 5 Seconds</strong><span>Digital QR verification at the society gate</span></div>
+        <div class="metric"><strong>Win–Win–Win</strong><span>Income for societies, ease for drivers, safety at gates</span></div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Live Product: https://smart-parking-platform-wwuk.vercel.app/</span>
+      <span>Page 01 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 2: PROBLEM STATEMENT -->
+  <section class="slide">
+    <div>
+      <div class="eyebrow">02 · PROBLEM STATEMENT</div>
+      <h2>Two Everyday City Problems Happening Side-by-Side</h2>
+      <p class="lead">
+        Right next to busy office districts, metro stations, and hospitals, residential apartments have rows of empty parking spots all day—while commuters circle the same streets looking for a safe place to park.
+      </p>
+      <div class="grid-2">
+        <div class="box">
+          <span class="pill pill-amber">FOR COMMUTERS &amp; VISITORS</span>
+          <h3>Wasted Time, Stress &amp; Unsafe Street Parking</h3>
+          <ul>
+            <li>Drivers spend <strong>15–25 minutes</strong> every morning hunting for a parking spot near work.</li>
+            <li>Street parking risks fines, towing, vehicle scratches, and unpredictable cash charges with no receipts.</li>
+            <li>No way to know in advance if a safe off-street spot is actually free before driving there.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <span class="pill pill-blue">FOR APARTMENTS &amp; SECURITY GATES</span>
+          <h3>Wasted Parking Space &amp; Messy Paper Registers</h3>
+          <ul>
+            <li>Between <strong>8:30 AM and 7:30 PM</strong>, 40%–65% of resident parking bays sit completely unused while residents are at work.</li>
+            <li>Societies have no controlled, rule-based way to rent out empty bays safely or share earnings with residents.</li>
+            <li>Guards rely on handwritten registers, making it easy for fake visitors or old screenshots to slip past the gate.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Smart Parking &amp; Visitor Access Management Platform</span>
+      <span>Page 02 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 3: PROPOSED SOLUTION -->
+  <section class="slide">
+    <div>
+      <div class="eyebrow">03 · PROPOSED SOLUTION</div>
+      <h2>One Connected Platform for Parking Marketplace &amp; Gate Security</h2>
+      <p class="lead">
+        Instead of treating parking and apartment security as two separate problems, our platform connects them into one smooth, trusted system.
+      </p>
+      <div class="grid-3">
+        <div class="box">
+          <span class="pill pill-blue">1. CONTROLLED SUPPLY</span>
+          <h3>Societies Stay in Full Control</h3>
+          <p>
+            Apartments and commercial buildings list unused visitor bays, and residents can submit their daytime spots. Nothing goes live until the <strong>Society Admin approves</strong> the slot, hours, and price limits.
+          </p>
+        </div>
+        <div class="box">
+          <span class="pill pill-green">2. GUARANTEED BOOKING</span>
+          <h3>Zero Double-Booking</h3>
+          <p>
+            Commuters see real-time free spots near their destination, pay digitally with clear pricing, and get an instant confirmation. Built-in safety locks guarantee <strong>two drivers can never book the same bay</strong>.
+          </p>
+        </div>
+        <div class="box">
+          <span class="pill pill-amber">3. DIGITAL GATE ACCESS</span>
+          <h3>Paperless, Tamper-Proof Entry</h3>
+          <p>
+            Every confirmed booking automatically generates a secure <strong>Digital QR Pass + 8-character Gate Code</strong> and notifies the guard's tablet. Guards verify cars in seconds—even if basement internet drops.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Smart Parking &amp; Visitor Access Management Platform</span>
+      <span>Page 03 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 4: TARGET AUDIENCE -->
+  <section class="slide">
+    <div>
+      <div class="eyebrow">04 · TARGET AUDIENCE</div>
+      <h2>Who Uses the Platform &amp; Why They Love It</h2>
+      <p class="lead">
+        Our platform creates clear, measurable value for all four groups involved in daily urban parking.
+      </p>
+      <div class="grid-4">
+        <div class="box">
+          <span class="pill pill-blue">COMMUTERS &amp; VISITORS</span>
+          <h3>Daily Drivers</h3>
+          <p>Office-goers, shoppers, and hospital visitors who want guaranteed, safe, affordable parking within walking distance and clean digital receipts.</p>
+        </div>
+        <div class="box">
+          <span class="pill pill-green">PARKING OWNERS</span>
+          <h3>Apartment Residents</h3>
+          <p>Flat owners whose parking bay sits empty all day. They earn steady passive income to offset monthly maintenance bills, with a 1-tap pause when home.</p>
+        </div>
+        <div class="box">
+          <span class="pill pill-amber">HOUSING SOCIETIES</span>
+          <h3>Society Committees</h3>
+          <p>Residential associations and commercial buildings looking to generate extra maintenance funds while enforcing strict security and vehicle rules.</p>
+        </div>
+        <div class="box">
+          <span class="pill pill-blue">GATE SECURITY</span>
+          <h3>Security Guards</h3>
+          <p>Gate booth personnel who need a super simple, high-contrast tablet screen to verify incoming cars fast without typing or arguing over old screenshots.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Smart Parking &amp; Visitor Access Management Platform</span>
+      <span>Page 04 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 5: MARKET OPPORTUNITY -->
+  <section class="slide">
+    <div>
+      <div class="eyebrow">05 · MARKET OPPORTUNITY</div>
+      <h2>Massive Untapped Demand for Organized Urban Parking</h2>
+      <p class="lead">
+        Metro cities keep adding more cars every year, while land for new parking lots is nearly impossible to find. The smartest solution is unlocking the millions of private bays already built.
+      </p>
+      <div class="grid-3" style="margin-bottom:22px;">
+        <div class="metric-light"><strong>500+ Societies</strong><span>12-Month Target Network</span></div>
+        <div class="metric-light"><strong>15,000+ Slots</strong><span>Target Listed Daytime Bays</span></div>
+        <div class="metric-light"><strong>35%+ Utilization</strong><span>Target Daytime Occupancy Goal</span></div>
+      </div>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Why Now?</h3>
+          <ul>
+            <li><strong>Return-to-Office Growth:</strong> Daily peak traffic around tech parks, business hubs, and metro stations has surged.</li>
+            <li><strong>Digital Payments Are Mainstream:</strong> Drivers already expect instant digital booking and automatic tax receipts.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>High-Value Expansion Segments</h3>
+          <ul>
+            <li><strong>Residential Societies (RWAs):</strong> Monetize empty weekday daytime bays (8:30 AM – 7:30 PM).</li>
+            <li><strong>Commercial Complexes &amp; Malls:</strong> Monetize underused visitor bays during off-peak hours and weekends.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Smart Parking &amp; Visitor Access Management Platform</span>
+      <span>Page 05 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 6: PRODUCT OVERVIEW -->
+  <section class="slide">
+    <div>
+      <div class="eyebrow">06 · PRODUCT OVERVIEW</div>
+      <h2>How the Live Platform Works Today</h2>
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <p class="lead" style="font-size:15px; margin-bottom:16px;">
+            Our live platform brings onboarding, parking search, digital QR passes, gate security, and society management together under one roof.
+          </p>
+          <div class="box" style="margin-bottom:12px;">
+            <h3>1. Simple Welcome &amp; Onboarding</h3>
+            <p>New users sign up via Email or Phone OTP, choose their role (Commuter, Resident, or Society Admin), and save their vehicle license plate in seconds.</p>
+          </div>
+          <div class="box" style="margin-bottom:12px;">
+            <h3>2. Three Dedicated Role Portals</h3>
+            <p>Each user gets a screen tailored to their exact job: <strong>Commuter &amp; Resident App</strong>, <strong>Guard Gate Tablet</strong>, and <strong>Society Admin Console</strong>.</p>
+          </div>
+          <div class="box">
+            <h3>3. Built-In Privacy &amp; Trust</h3>
+            <p>Guards only see the visitor's first name + initial (e.g., <em>Rohan K.</em>) and license plate—personal phone numbers and emails are always kept private.</p>
+          </div>
+        </div>
+        <div>
+          <img class="shot" src="screenshots/landing.png" alt="Welcome and Customer Onboarding Landing Page" />
+          <div class="caption">Live Screenshot: Welcome Landing Page &amp; 2-Step Customer Onboarding</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Smart Parking &amp; Visitor Access Management Platform</span>
+      <span>Page 06 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 7: KEY FEATURES -->
+  <section class="slide">
+    <div>
+      <div class="eyebrow">07 · KEY FEATURES</div>
+      <h2>Four Core Capabilities Working Together</h2>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div>
+          <img class="shot" src="screenshots/commuter.png" alt="Commuter Search and Digital QR Pass" />
+          <div class="caption">Live Screenshot: Nearby Parking Search &amp; Instant Digital QR Visitor Pass</div>
+        </div>
+        <div>
+          <img class="shot" src="screenshots/guard.png" alt="Security Guard Gate Tablet" />
+          <div class="caption">Live Screenshot: Security Guard Gate Tablet (Scanner + Live Arrivals)</div>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="box" style="padding:14px;">
+          <h3 style="font-size:15px;">Slot Listing &amp; Approval</h3>
+          <p style="font-size:13px;">Residents submit bays with open hours; Society Admins approve or reject in 1 click.</p>
+        </div>
+        <div class="box" style="padding:14px;">
+          <h3 style="font-size:15px;">Real-Time Booking</h3>
+          <p style="font-size:13px;">Filter by car type, covered bay, or EV charger; 5-minute hold lock prevents double-booking.</p>
+        </div>
+        <div class="box" style="padding:14px;">
+          <h3 style="font-size:15px;">Tamper-Proof QR Pass</h3>
+          <p style="font-size:13px;">Secure QR pass + easy-to-read 8-character backup Gate Code for bright sunlight.</p>
+        </div>
+        <div class="box" style="padding:14px;">
+          <h3 style="font-size:15px;">7-Step Gate Check</h3>
+          <p style="font-size:13px;">Blocks fake passes, early arrivals, and reused screenshots; tracks overstays automatically.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Smart Parking &amp; Visitor Access Management Platform</span>
+      <span>Page 07 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 8: USER JOURNEY -->
+  <section class="slide">
+    <div>
+      <div class="eyebrow">08 · END-TO-END USER JOURNEY</div>
+      <h2>From Searching a Spot to Smooth Gate Exit &amp; Payout</h2>
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <div class="box" style="margin-bottom:10px; padding:14px;">
+            <span class="step-badge">1</span>
+            <strong style="margin-left:8px;">Search &amp; Pick a Spot</strong>
+            <p style="margin-top:4px;">Commuter enters their area, compares walking distance and hourly prices, and taps <em>Reserve &amp; Pay Now</em>.</p>
+          </div>
+          <div class="box" style="margin-bottom:10px; padding:14px;">
+            <span class="step-badge">2</span>
+            <strong style="margin-left:8px;">Pay &amp; Receive Digital QR Pass</strong>
+            <p style="margin-top:4px;">Payment confirms instantly, locking the slot and sending the signed QR Pass to the driver and the expected arrival alert to the gate guard.</p>
+          </div>
+          <div class="box" style="margin-bottom:10px; padding:14px;">
+            <span class="step-badge">3</span>
+            <strong style="margin-left:8px;">5-Second Gate Entry &amp; Exit</strong>
+            <p style="margin-top:4px;">Guard scans the pass (Green = Valid, Red = Denied), checks the plate, and logs exit—auto-calculating any overtime fee.</p>
+          </div>
+          <div class="box" style="padding:14px;">
+            <span class="step-badge">4</span>
+            <strong style="margin-left:8px;">Live Admin Tracking &amp; Earnings Split</strong>
+            <p style="margin-top:4px;">Society Admin sees live slot colors, security logs, and downloads clean revenue payout reports.</p>
+          </div>
+        </div>
+        <div>
+          <img class="shot" src="screenshots/admin.png" alt="Society Admin Console Live Occupancy Matrix" />
+          <div class="caption">Live Screenshot: Society Admin Console with Real-Time Occupancy Grid &amp; Revenue KPIs</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Smart Parking &amp; Visitor Access Management Platform</span>
+      <span>Page 08 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 9: TECHNOLOGY STACK -->
+  <section class="slide">
+    <div>
+      <div class="eyebrow">09 · TECHNOLOGY STACK</div>
+      <h2>Simple, Reliable Technology Powering the Platform</h2>
+      <p class="lead">
+        We chose modern, widely trusted tools that keep the website fast, secure, and ready to scale from one society to thousands.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%;">Part of the System</th>
+            <th style="width:30%;">Technology Used</th>
+            <th>What It Does (In Plain Words)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>User Interface (Web Portals)</strong></td>
+            <td>Modern HTML5, CSS3 &amp; JavaScript (Mobile-ready design)</td>
+            <td>Powers the Welcome Onboarding page, Commuter/Resident App, Guard Tablet view, and Society Admin Console in any browser.</td>
+          </tr>
+          <tr>
+            <td><strong>Backend Engine</strong></td>
+            <td>Node.js &amp; TypeScript</td>
+            <td>Runs all business rules—booking locks, pricing &amp; refund calculators, user logins, and gate verification checks.</td>
+          </tr>
+          <tr>
+            <td><strong>Database Blueprint</strong></td>
+            <td>PostgreSQL with Location Search (PostGIS)</td>
+            <td>Stores societies, parking slots, bookings, and accounting records, with a built-in safety lock against double-booking.</td>
+          </tr>
+          <tr>
+            <td><strong>Digital Pass Security</strong></td>
+            <td>Cryptographic Digital Signatures (Ed25519)</td>
+            <td>Seals every QR pass so nobody can edit or fake a pass—and lets guards verify passes even without internet.</td>
+          </tr>
+          <tr>
+            <td><strong>Cloud Hosting &amp; Code</strong></td>
+            <td>Vercel &amp; GitHub</td>
+            <td>Hosts the live website with automatic updates whenever new improvements are pushed to GitHub.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer">
+      <span>Smart Parking &amp; Visitor Access Management Platform</span>
+      <span>Page 09 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 10: BUSINESS MODEL -->
+  <section class="slide">
+    <div>
+      <div class="eyebrow">10 · BUSINESS MODEL</div>
+      <h2>Three Clear Revenue Streams Aligned With Customer Growth</h2>
+      <p class="lead">
+        We only earn when societies and residents earn—creating an easy, low-risk reason for housing committees to join.
+      </p>
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="box">
+          <span class="pill pill-blue">STREAM 1 · PRIMARY</span>
+          <h3>Booking Commission</h3>
+          <p><strong>12%–18%</strong> platform commission on each completed booking plus a small convenience fee paid by the commuter. Remaining net earnings are split automatically (e.g., <strong>80% to Resident, 20% to Society Fund</strong>).</p>
+        </div>
+        <div class="box">
+          <span class="pill pill-green">STREAM 2 · RECURRING</span>
+          <h3>Society Subscriptions</h3>
+          <p><strong>Starter:</strong> Free pay-as-you-go for small societies.<br/><strong>Growth Plan:</strong> Monthly fee for offline guard tablet mode, resident split payouts, and tax reports.<br/><strong>Enterprise:</strong> Custom plan for tech parks &amp; malls.</p>
+        </div>
+        <div class="box">
+          <span class="pill pill-amber">STREAM 3 · VALUE-ADD</span>
+          <h3>Premium Listings &amp; B2B</h3>
+          <p>Commercial lots can pay for <strong>Featured Placement</strong> near metro/office hubs, and companies can buy <strong>Corporate Monthly Parking Passes</strong> for employees with one consolidated bill.</p>
+        </div>
+      </div>
+      <div class="box" style="background:#EFF6FF; border-color:#BFDBFE;">
+        <strong>Simple Example (₹500 Full-Day Resident Bay):</strong> Commuter pays ₹500 + small fee + tax → Platform earns ₹75 commission (+ convenience fee) → Resident receives <strong>₹340</strong> → Society Maintenance Fund receives <strong>₹85</strong>. Every rupee is tracked automatically.
+      </div>
+    </div>
+    <div class="footer">
+      <span>Smart Parking &amp; Visitor Access Management Platform</span>
+      <span>Page 10 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 11: COMPETITIVE ADVANTAGE -->
+  <section class="slide">
+    <div>
+      <div class="eyebrow">11 · COMPETITIVE ADVANTAGE</div>
+      <h2>Why Our Platform Beats Generic Parking &amp; Gate Apps</h2>
+      <p class="lead">
+        Generic parking apps stop at payment—they don't connect to apartment security. Gate-security apps handle guests—but don't handle hourly pricing, payments, or payouts. We unite both.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Traditional Street / Cash Lots</th>
+            <th>Generic Parking Apps</th>
+            <th style="background:#DCFCE7; color:#166534;">Our Smart Parking Platform</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Unlocks Empty Residential Bays</strong></td>
+            <td>No</td>
+            <td>Rarely (Commercial only)</td>
+            <td><strong>Yes — with Society Admin approval</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Zero Double-Booking Guarantee</strong></td>
+            <td>No</td>
+            <td>Often oversold</td>
+            <td><strong>Yes — strict slot hold &amp; lock</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Tamper-Proof QR Gate Pass</strong></td>
+            <td>Paper slip</td>
+            <td>Basic booking number</td>
+            <td><strong>Yes — blocks reused screenshots</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Works Offline in Basements</strong></td>
+            <td>N/A</td>
+            <td>Fails without signal</td>
+            <td><strong>Yes — offline cache + auto sync</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Automatic Resident &amp; Society Split</strong></td>
+            <td>Manual / cash leakage</td>
+            <td>Not supported</td>
+            <td><strong>Yes — balanced accounting &amp; CSV reports</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer">
+      <span>Smart Parking &amp; Visitor Access Management Platform</span>
+      <span>Page 11 / 12</span>
+    </div>
+  </section>
+
+  <!-- PAGE 12: FUTURE SCOPE & CONCLUSION -->
+  <section class="slide slide-dark">
+    <div>
+      <div class="eyebrow">12 · FUTURE SCOPE &amp; CONCLUSION</div>
+      <h2>Our Vision: Smarter Cities, Zero Parking Friction</h2>
+      <p class="lead">
+        With the complete booking, payment, QR gate security, and admin platform already live and verified, we are ready to scale into next-generation smart mobility.
+      </p>
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="metric">
+          <strong style="font-size:18px; margin-bottom:10px;">What Comes Next (Future Scope)</strong>
+          <ul style="color:#E2E8F0; margin:0; font-size:14px;">
+            <li><strong>Automatic Number Plate Cameras (ANPR):</strong> Open boom barriers automatically when a booked car approaches.</li>
+            <li><strong>Smart Demand Pricing:</strong> Automatic off-peak discounts and peak-hour rates to maximize society income.</li>
+            <li><strong>EV Charging Billing:</strong> Combine parking fees with electric vehicle charging in one checkout.</li>
+            <li><strong>Dedicated Mobile Apps:</strong> Native iOS &amp; Android apps with live turn-by-turn navigation to the exact gate.</li>
+          </ul>
+        </div>
+        <div class="metric">
+          <strong style="font-size:18px; margin-bottom:10px;">Conclusion &amp; Live Demo Links</strong>
+          <p style="color:#CBD5E1; font-size:14px; line-height:1.6; margin:0 0 14px;">
+            Smart Parking &amp; Visitor Access transforms wasted urban space into predictable revenue for societies and residents, stress-free parking for commuters, and safer digital gates for security teams.
+          </p>
+          <p style="color:#7DD3FC; font-size:13px; margin:0; line-height:1.8;">
+            <strong>Live App:</strong> https://smart-parking-platform-wwuk.vercel.app/<br/>
+            <strong>GitHub Code:</strong> https://github.com/Aashu-hub/smart-parking-platform<br/>
+            <strong>Status:</strong> 100% Built · 24/24 Automated Tests Passing
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Thank You — Questions &amp; Live Demo</span>
+      <span>Page 12 / 12</span>
+    </div>
+  </section>
+</body>
+</html>

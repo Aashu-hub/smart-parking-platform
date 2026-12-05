@@ -103,8 +103,8 @@ export class AuthService {
 
     return {
       expires_in: 180,
-      // Exposed only in non-production for local testing
-      ...(process.env.NODE_ENV !== 'production' ? { dev_otp_code: otpCode } : {}),
+      // Exposed in demo/sandbox mode when no live SMS provider is configured
+      ...(process.env.LIVE_SMS_PROVIDER !== 'true' ? { dev_otp_code: otpCode } : {}),
     };
   }
 
