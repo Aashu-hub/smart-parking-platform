@@ -6,7 +6,7 @@
   "description": "Smart Parking & Visitor Access Management Platform",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/api"
   ],
   "scripts": {
     "test": "node --test packages/*/test/*.test.ts",

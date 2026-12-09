@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Smart Parking",
+    "slug": "smart-parking-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#0F172A"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.smartparking.mobile"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0F172A"
+      },
+      "package": "com.smartparking.mobile"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
